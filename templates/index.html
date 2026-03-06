@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secure Access Terminal</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #000;
+      color: #00ff66;
+      font-family: monospace;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .box {
+      width: min(820px, 95vw);
+      background: rgba(0, 0, 0, 0.82);
+      border: 1px solid #00ff66;
+      border-radius: 18px;
+      padding: 28px 22px;
+      box-shadow: 0 0 25px rgba(0, 255, 102, 0.22);
+      backdrop-filter: blur(3px);
+    }
+
+    .topline {
+      font-size: 0.95rem;
+      color: #7dffae;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    #line {
+      font-size: 1.35rem;
+      min-height: 3em;
+      margin-bottom: 18px;
+      text-shadow: 0 0 8px #00ff66;
+      line-height: 1.5;
+    }
+
+    .bar-wrap {
+      width: 100%;
+      height: 20px;
+      border: 1px solid #00ff66;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(0, 255, 102, 0.08);
+      margin-top: 14px;
+    }
+
+    .bar {
+      width: 0%;
+      height: 100%;
+      background: #00ff66;
+      box-shadow: 0 0 14px #00ff66;
+      transition: width 0.5s ease;
+    }
+
+    #percent {
+      margin-top: 12px;
+      font-size: 1rem;
+    }
+
+    #logs {
+      margin-top: 18px;
+      text-align: left;
+      max-height: 160px;
+      overflow: hidden;
+      font-size: 0.92rem;
+      color: #8dffb4;
+      border-top: 1px solid rgba(0, 255, 102, 0.25);
+      padding-top: 12px;
+      line-height: 1.45;
+    }
+
+    #final {
+      display: none;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    .photo {
+      width: min(340px, 82vw);
+      border-radius: 18px;
+      margin-bottom: 22px;
+      box-shadow: 0 0 26px rgba(255,255,255,0.22);
+    }
+
+    .msg {
+      opacity: 0;
+      transform: translateY(12px);
+      margin-top: 14px;
+      font-size: 1.15rem;
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .msg.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix"></canvas>
+
+  <div class="screen">
+    <div class="box">
+      <div id="hack">
+        <div class="topline">SECURE REMOTE ACCESS // ENCRYPTED SESSION</div>
+        <div id="line">Booting secure access terminal...</div>
+
+        <div class="bar-wrap">
+          <div class="bar" id="bar"></div>
+        </div>
+        <div id="percent">0%</div>
+
+        <div id="logs"></div>
+      </div>
+
+      <div id="final">
+        <img class="photo" src="{{ url_for('static', filename='1.jpg') }}" alt="photo">
+
+        <div class="msg">😅 JK! I miss you tho 💙</div>
+        <div class="msg">🥹 And I wanna say, I am happy for you! 🌷</div>
+        <div class="msg">✨ I know you are out of my league. 🫠</div>
+        <div class="msg">🌙 Can't sleep last night! 😴</div>
+        <div class="msg">🙂 Anyway, I am happy for you 🌸</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(window.innerWidth / fontSize);
+      drops = Array(columns).fill(1);
+    }
+
+    const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*@";
+    const fontSize = 16;
+    let columns = Math.floor(window.innerWidth / fontSize);
+    let drops = Array(columns).fill(1);
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#00ff66";
+      ctx.font = fontSize + "px monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setInterval(drawMatrix, 50);
+
+    const lines = [
+      "Booting secure access terminal...",
+      "Establishing encrypted tunnel...",
+      "Bypassing firewall protection...",
+      "Injecting access token...",
+      "Decrypting hidden storage...",
+      "Locating target media file...",
+      "Reading emotional metadata...",
+      "Preparing classified output..."
+    ];
+
+    const logLines = [
+      "[OK] kernel loaded",
+      "[OK] remote shell attached",
+      "[OK] firewall response delayed",
+      "[OK] storage decrypted",
+      "[OK] media target verified",
+      "[WARN] heartbeat unstable",
+      "[OK] packet trace cleared",
+      "[OK] session persisted"
+    ];
+
+    const line = document.getElementById("line");
+    const bar = document.getElementById("bar");
+    const percent = document.getElementById("percent");
+    const logs = document.getElementById("logs");
+    const hack = document.getElementById("hack");
+    const final = document.getElementById("final");
+
+    let i = 0;
+    let p = 0;
+
+    function addLog(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      logs.appendChild(div);
+      if (logs.children.length > 8) {
+        logs.removeChild(logs.children[0]);
+      }
+    }
+
+    function nextStep() {
+      if (i < lines.length) {
+        line.textContent = lines[i];
+        addLog(logLines[i] || "[OK] process updated");
+
+        p = Math.min(100, p + Math.floor(Math.random() * 13) + 9);
+        bar.style.width = p + "%";
+        percent.textContent = p + "%";
+
+        i++;
+        setTimeout(nextStep, 1900);
+      } else {
+        bar.style.width = "100%";
+        percent.textContent = "100%";
+        addLog("[OK] classified image opened");
+        setTimeout(() => {
+          hack.style.display = "none";
+          final.style.display = "block";
+          showMessages();
+        }, 1400);
+      }
+    }
+
+    function showMessages() {
+      const msgs = document.querySelectorAll(".msg");
+      msgs.forEach((m, idx) => {
+        setTimeout(() => {
+          m.classList.add("show");
+        }, idx * 2200);
+      });
+    }
+
+    setTimeout(nextStep, 1200);
+  </script>
+</body>
+</html>
